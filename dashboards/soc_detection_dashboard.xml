@@ -1,0 +1,55 @@
+<dashboard version="1.1" theme="light">
+  <label>SOC Detection Dashboard</label>
+  <row>
+    <panel>
+      <title>Failed Logon Attempts (Brute Force Indicator)</title>
+      <chart>
+        <search>
+          <query>index=main host=CLIENT01 sourcetype="WinEventLog:Security" EventCode=4625
+| timechart span=1m count</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="charting.chart">column</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>PowerShell Execution Events</title>
+      <table>
+        <search>
+          <query>index=main host=CLIENT01 sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 CommandLine="*powershell*" NOT CommandLine="*SplunkUniversalForwarder*"
+| table _time, User, CommandLine
+| sort -_time</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>RDP Logon Activity</title>
+      <table>
+        <search>
+          <query>index=main host=CLIENT01 sourcetype="WinEventLog:Security" (EventCode=4624 OR EventCode=4625) Logon_Type=10
+| table _time, EventCode, Account_Name, Source_Network_Address
+| sort -_time</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+      </table>
+    </panel>
+    <panel>
+      <title>Account Creation &amp; Privilege Escalation</title>
+      <table>
+        <search>
+          <query>index=main host=CLIENT01 sourcetype="WinEventLog:Security" (EventCode=4720 OR EventCode=4732)
+| table _time, EventCode, Account_Name, Group_Name
+| sort -_time</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</dashboard>
